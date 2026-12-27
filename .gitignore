@@ -1,0 +1,7 @@
+target/
+project/project/
+.bsp/
+.idea/
+.metals/
+.bloop/
+site/main.js
