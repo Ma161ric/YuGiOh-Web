@@ -1,6 +1,6 @@
-package kartenduell.controller
+package yugioh.controller
 
-import kartenduell.model.*
+import yugioh.model.*
 
 class ControllerSuite extends munit.FunSuite:
 

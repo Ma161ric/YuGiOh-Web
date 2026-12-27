@@ -1,6 +1,6 @@
-package kartenduell.controller
+package yugioh.controller
 
-import kartenduell.model.*
+import yugioh.model.*
 
 enum Mode:
   case VsComputer, TwoPlayers

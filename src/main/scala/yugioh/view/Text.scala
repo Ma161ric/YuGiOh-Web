@@ -1,7 +1,7 @@
-package kartenduell.view
+package yugioh.view
 
-import kartenduell.controller.Mode
-import kartenduell.model.*
+import yugioh.controller.Mode
+import yugioh.model.*
 
 enum Lang(val code: String):
   case De extends Lang("de")
@@ -12,7 +12,14 @@ enum Lang(val code: String):
 class Text(lang: Lang):
   private def t(de: String, en: String): String = if lang == Lang.De then de else en
 
-  def title = t("Kartenduell", "Card Duel")
+  // Beschriftungen wie in der Swing-Oberfläche des Originals
+  val title = "Yu-Gi-Oh!"
+  val attackButton = "Attack"
+  val playButton = "Play Card"
+  val drawButton = "Draw"
+  val nextButton = "Next"
+  def note = t("Inoffizielles Uni- und Fanprojekt, nicht mit Konami verbunden.", "Unofficial university and fan project, not affiliated with Konami.")
+  def original = t("Uni-Projekt von 2023", "University project from 2023")
   def intro = t(
     "36 Karten, 4000 Lebenspunkte. Wer den anderen auf null bringt, gewinnt.",
     "36 cards, 4000 life points. Bring the other side to zero to win."
@@ -24,19 +31,17 @@ class Text(lang: Lang):
   def menu = t("Menü", "Menu")
   def switchLang = t("English", "Deutsch")
   def switchLangLabel = t("Switch to English", "Auf Deutsch umstellen")
-  def deck = t("Deck", "Deck")
   def lp = t("LP", "LP")
   def attack = t("Angriff", "Attack")
   def defence = t("Verteidigung", "Defence")
   def cancel = t("Abbrechen", "Cancel")
-  def endTurn = t("Zug beenden", "End turn")
-  def direct = t("Direkt angreifen", "Attack directly")
   def toDefence = t("In Verteidigung drehen", "Switch to defence")
   def toAttack = t("In Angriff drehen", "Switch to attack")
   def again = t("Nochmal spielen", "Play again")
   def ready = t("Bereit", "Ready")
   def emptySlot = t("leerer Platz", "empty slot")
   def source = t("Code auf GitHub", "Code on GitHub")
+  def direct = t("Direkt angreifen", "Attack directly")
   def yourField = t("Dein Feld", "Your field")
   def foeField = t("Feld des Gegners", "Opponent's field")
   def yourHand = t("Deine Hand", "Your hand")
@@ -60,7 +65,7 @@ class Text(lang: Lang):
   def nature(n: Nature): String = n match
     case Nature.Red   => t("Roter", "Red")
     case Nature.Blue  => t("Blauer", "Blue")
-    case Nature.White => t("Weißer", "White")
+    case Nature.White => t("Weisser", "White")
     case Nature.Black => t("Schwarzer", "Black")
     case Nature.Mean  => t("Fieser", "Mean")
     case Nature.Good  => t("Guter", "Good")
@@ -82,7 +87,7 @@ class Text(lang: Lang):
     case Nature.Good  => t("Beim Ausspielen ziehst du eine Karte", "Draw a card when played")
 
   def ruleList: Vector[String] = Vector(
-    t("Pro Zug ziehst du eine Karte und darfst ein Monster ausspielen.", "Each turn you draw a card and may play one monster."),
+    t("Pro Zug ziehst du eine Karte (Draw) und darfst ein Monster ausspielen (Play Card).", "Each turn you draw a card (Draw) and may play one monster (Play Card)."),
     t("Im Angriff zählt der linke Wert, in Verteidigung der rechte.", "In attack the left value counts, in defence the right one."),
     t("Zwei Angreifer: Der schwächere wird zerstört, die Differenz kostet Lebenspunkte.", "Two attackers: the weaker one is destroyed and the difference costs life points."),
     t("Gegen Verteidigung gibt es keinen Schaden. Prallst du ab, zahlst du die Differenz.", "Defence takes no damage. If you bounce off, you pay the difference."),
@@ -92,6 +97,7 @@ class Text(lang: Lang):
   def abilities = t("Die Farbe bestimmt die Fähigkeit", "The colour decides the ability")
 
   def illegal(i: Illegal): String = i match
+    case Illegal.AlreadyDrawn    => t("Du hast in diesem Zug schon gezogen.", "You already drew a card this turn.")
     case Illegal.AlreadySummoned => t("Du hast in diesem Zug schon ein Monster ausgespielt.", "You already played a monster this turn.")
     case Illegal.FieldFull       => t("Dein Feld ist voll.", "Your field is full.")
     case Illegal.FirstTurn       => t("Im ersten Zug wird noch nicht angegriffen.", "No attacks on the first turn.")
@@ -102,11 +108,14 @@ class Text(lang: Lang):
     case Illegal.NoSuchCard | Illegal.NoSuchMonster => t("Diese Karte gibt es nicht mehr.", "That card is gone.")
 
   def hint(game: Game): String =
-    if !game.summoned && game.me.freeSlot.isDefined && game.me.hand.nonEmpty then
-      t("Wähle eine Karte aus deiner Hand.", "Choose a card from your hand.")
+    if !game.drawn then t("Du bist dran. Zieh eine Karte mit „Draw“.", "Your turn. Press “Draw” to draw a card.")
+    else if !game.summoned && game.me.freeSlot.isDefined && game.me.hand.nonEmpty then
+      t("Spiel ein Monster mit „Play Card“.", "Play a monster with “Play Card”.")
     else if game.turn > 1 && game.me.monsters.exists((m, _) => m.position == Position.Attack && !m.attacked) then
-      t("Wähle ein Monster zum Angreifen oder beende den Zug.", "Choose a monster to attack with, or end your turn.")
-    else t("Nichts mehr zu tun: Beende deinen Zug.", "Nothing left to do: end your turn.")
+      t("Greif mit „Attack“ an oder beende den Zug mit „Next“.", "Strike with “Attack” or end your turn with “Next”.")
+    else t("Beende deinen Zug mit „Next“.", "End your turn with “Next”.")
+  def chooseCard = t("Wähle eine Karte aus deiner Hand.", "Choose a card from your hand.")
+  def chooseAttacker = t("Wähle dein Monster für den Angriff.", "Choose the monster that attacks.")
   def chooseTarget = t("Wähle ein Ziel auf dem Feld des Gegners.", "Choose a target on the opponent's field.")
   def thinking = t("Der Computer ist am Zug.", "The computer is playing.")
 
@@ -122,6 +131,7 @@ class Text(lang: Lang):
       case Event.Attacked(p, s, None)         => s"${cardAt(p, s)}: ${t("direkter Angriff", "direct attack")}"
     }
     val tail = events.collect {
+      case Event.Drew(p) if head.isEmpty => s"${who(p)}: ${t("zieht eine Karte", "draws a card")}"
       case Event.Damaged(p, n) => s"${who(p)} −$n $lp"
       case Event.Healed(p, n)  => s"${who(p)} +$n $lp"
       case Event.Destroyed(_, _, c) => s"${name(c)} ${t("zerstört", "destroyed")}"

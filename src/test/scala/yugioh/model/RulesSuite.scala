@@ -1,4 +1,4 @@
-package kartenduell.model
+package yugioh.model
 
 import Creature.*
 import Nature.*
@@ -92,6 +92,19 @@ class RulesSuite extends munit.FunSuite:
     assertEquals(good.deck.size, 4)
   }
 
+  test("Pro Zug wird einmal gezogen, spätestens beim Beenden") {
+    val g = board(None, None)
+    val drawn = run(g, Action.Draw)
+    assertEquals(drawn.sides(0).hand.size, 1)
+    assertEquals(Rules.play(drawn, Action.Draw).left.toOption, Some(Illegal.AlreadyDrawn))
+    assertEquals(run(drawn, Action.EndTurn).deck.size, 4)
+    assertEquals(run(g, Action.EndTurn).deck.size, 4)
+  }
+
+  test("Wer beginnt, zieht im ersten Zug nicht") {
+    assertEquals(Rules.play(Game.start(3), Action.Draw).left.toOption, Some(Illegal.AlreadyDrawn))
+  }
+
   test("Nur eine Beschwörung pro Zug") {
     val g = run(Game.start(3), Action.Summon(0, Att))
     assertEquals(Rules.play(g, Action.Summon(0, Att)).left.toOption, Some(Illegal.AlreadySummoned))
@@ -125,7 +138,7 @@ class RulesSuite extends munit.FunSuite:
   test("Bei voller Hand verfällt die gezogene Karte, das Deck wird trotzdem kleiner") {
     val g = board(None, None)
     val full = g.copy(sides = g.sides.updated(1, g.sides(1).copy(hand = Card.all.takeRight(Game.MaxHand))))
-    val step = Rules.play(full, Action.EndTurn).toOption.get
+    val step = Rules.play(full.copy(active = 1), Action.Draw).toOption.get
     assertEquals(step.game.sides(1).hand.size, Game.MaxHand)
     assertEquals(step.game.deck.size, 4)
     assert(step.events.contains(Event.Discarded(1, full.deck.head)))

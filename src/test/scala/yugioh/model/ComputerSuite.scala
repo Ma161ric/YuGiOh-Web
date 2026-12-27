@@ -1,4 +1,4 @@
-package kartenduell.model
+package yugioh.model
 
 import Creature.*
 import Nature.*
@@ -27,6 +27,6 @@ class ComputerSuite extends munit.FunSuite:
 
   test("Der Computer nimmt den Sieg mit, wenn das Feld frei ist") {
     val s = Side(1000, Vector.empty, Vector(Some(Monster(Card(Red, Dragon), Att, rested = false)), None, None, None, None))
-    val g = Game(Vector(s, s.copy(field = Vector.fill(5)(None))), Card.all.take(3), turn = 4)
+    val g = Game(Vector(s, s.copy(field = Vector.fill(5)(None))), Card.all.take(3), turn = 4, drawn = true)
     assertEquals(Computer.next(g), Action.Attack(0, None))
   }

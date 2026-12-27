@@ -1,7 +1,7 @@
-package kartenduell.view
+package yugioh.view
 
-import kartenduell.controller.Mode
-import kartenduell.model.*
+import yugioh.controller.Mode
+import yugioh.model.*
 
 class HtmlSuite extends munit.FunSuite:
 

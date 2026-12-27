@@ -1,4 +1,4 @@
-package kartenduell.model
+package yugioh.model
 
 import scala.util.Random
 
@@ -67,6 +67,7 @@ case class Game(
     active: Int = 0,
     turn: Int = 1,
     summoned: Boolean = false,
+    drawn: Boolean = false,
     result: Option[Result] = None
 ):
   def me: Side = sides(active)
@@ -76,7 +77,7 @@ object Game:
   val StartLp = 4000
   val StartHand = 4
   val MaxHand = 6
-  val Slots = 5
+  val Slots = 6
 
   /** Der Zufall steckt nur hier im Mischen. Gleicher Startwert, gleiches Spiel. */
   def start(seed: Long): Game =
@@ -84,4 +85,5 @@ object Game:
     def side(hand: Vector[Card]) = Side(StartLp, hand, Vector.fill(Slots)(None))
     val (first, rest) = cards.splitAt(StartHand)
     val (second, deck) = rest.splitAt(StartHand)
-    Game(Vector(side(first), side(second)), deck)
+    // Wer beginnt, zieht im ersten Zug nicht. Das gleicht den Vorteil des Anfangens aus.
+    Game(Vector(side(first), side(second)), deck, drawn = true)
