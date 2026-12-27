@@ -6,7 +6,7 @@ lazy val root = project
   .in(file("."))
   .enablePlugins(ScalaJSPlugin)
   .settings(
-    name := "kartenduell",
+    name := "yugioh-web",
     scalaVersion := "3.3.9",
     scalacOptions ++= Seq("-deprecation", "-feature", "-Wunused:all", "-Werror"),
     scalaJSUseMainModuleInitializer := true,

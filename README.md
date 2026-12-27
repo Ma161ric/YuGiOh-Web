@@ -1,14 +1,14 @@
-# Kartenduell
+# Yu-Gi-Oh! in Scala, im Browser
 
-Ein Kartenspiel für eine oder zwei Personen, geschrieben in Scala 3 und mit Scala.js in den Browser gebracht.
+Das Kartenspiel aus unserem Uni-Projekt als spielbare Webversion für eine oder zwei Personen, geschrieben in Scala 3 und mit Scala.js in den Browser gebracht.
 
-**[Jetzt spielen](https://ma161ric.github.io/kartenduell/)** (ohne Installation, auch auf dem Handy, Deutsch und Englisch)
+**[Jetzt spielen](https://ma161ric.github.io/YuGiOh-Web/)** (ohne Installation, auch auf dem Handy, Deutsch und Englisch)
 
 ![Spielfeld mit einem Angriff](docs/spielfeld.png)
 
 ## Woher die Idee kommt
 
-2023 entstand im Fach Software Engineering an der HTWG Konstanz zu zweit ein [Kartenspiel in Scala](https://github.com/Ma161ric/YuGiOh) mit Terminal und Swing-Oberfläche. Kartenauswahl und Kampf waren dort nur angelegt. Kartenduell ist ein eigenständiger Neubau: Karten und MVC-Aufbau sind vom Uni-Projekt übernommen, Regeln, Computergegner und Oberfläche sind neu.
+2023 entstand im Fach Software Engineering an der HTWG Konstanz zu zweit das [Original](https://github.com/Ma161ric/YuGiOh) mit Terminal und Swing-Oberfläche. Kartenauswahl und Kampf waren dort nur angelegt. Diese Version ist ein eigener Neubau: Karten, MVC-Aufbau, Farben und Spielfeld folgen dem Original. Regeln, Computergegner und Weboberfläche sind neu.
 
 ## Aufbau (MVC)
 
@@ -44,3 +44,5 @@ Jeder Pull Request wird getestet. Nach dem Merge auf `main` veröffentlicht GitH
 ## Lizenz
 
 [MIT](LICENSE)
+
+Inoffizielles Uni- und Fanprojekt, nicht mit Konami verbunden. Yu-Gi-Oh! ist eine Marke von Konami. Schriftzug und Zeichnungen sind selbst gemacht, es sind keine offiziellen Grafiken enthalten.

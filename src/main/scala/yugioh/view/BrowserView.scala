@@ -1,11 +1,11 @@
-package kartenduell.view
+package yugioh.view
 
 import scala.scalajs.js
 import org.scalajs.dom
 import org.scalajs.dom.{Element, HTMLElement}
 
-import kartenduell.controller.*
-import kartenduell.model.*
+import yugioh.controller.*
+import yugioh.model.*
 
 /** Zeichnet den Spielstand und übersetzt Klicks in Züge. Regeln kennt sie keine. */
 class BrowserView(controller: Controller, root: Element) extends Observer[Message]:
@@ -81,8 +81,11 @@ class BrowserView(controller: Controller, root: Element) extends Observer[Messag
       case _ if busy || !screen.playing || controller.computerToMove => ()
       case Array("cancel")      => show(screen.copy(selection = Selection.Nothing))
       case Array("hand", i)     => select(Selection.Hand(i.toInt))
-      case Array("mine", i)     => select(Selection.Field(i.toInt))
-      case Array("end")         => controller.play(Action.EndTurn)
+      case Array("mine", i)     => pickMonster(i.toInt)
+      case Array("draw")        => controller.play(Action.Draw)
+      case Array("next")        => controller.play(Action.EndTurn)
+      case Array("play")        => select(Selection.ChooseCard)
+      case Array("attack")      => select(Selection.ChooseAttacker)
       case Array("summon", p)   => withHand(i => Action.Summon(i, if p == "attack" then Position.Attack else Position.Defence))
       case Array("turn")        => withField(Action.Turn(_))
       case Array("direct")      => withField(Action.Attack(_, None))
@@ -91,6 +94,13 @@ class BrowserView(controller: Controller, root: Element) extends Observer[Messag
 
   private def select(s: Selection): Unit =
     show(screen.copy(selection = if screen.selection == s then Selection.Nothing else s))
+
+  /** Nach „Attack“ greift das Monster sofort an, wenn kein Ziel im Weg steht. */
+  private def pickMonster(slot: Int): Unit =
+    val direct = Action.Attack(slot, None)
+    if screen.selection == Selection.ChooseAttacker && Rules.isLegal(controller.game, direct) then
+      controller.play(direct)
+    else select(Selection.Field(slot))
 
   private def withHand(action: Int => Action): Unit = screen.selection match
     case Selection.Hand(i) => controller.play(action(i))

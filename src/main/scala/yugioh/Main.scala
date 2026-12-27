@@ -1,10 +1,10 @@
-package kartenduell
+package yugioh
 
 import scala.scalajs.js
 import org.scalajs.dom
 
-import kartenduell.controller.Controller
-import kartenduell.view.BrowserView
+import yugioh.controller.Controller
+import yugioh.view.BrowserView
 
 @main def run(): Unit =
   val controller = Controller(() => js.Date.now().toLong)

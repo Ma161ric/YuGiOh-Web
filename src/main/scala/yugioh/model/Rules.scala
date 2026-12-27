@@ -1,6 +1,7 @@
-package kartenduell.model
+package yugioh.model
 
 enum Action:
+  case Draw
   case Summon(hand: Int, position: Position)
   case Turn(slot: Int)
 
@@ -21,7 +22,7 @@ enum Event:
   case Finished(result: Result)
 
 enum Illegal:
-  case GameOver, NoSuchCard, AlreadySummoned, FieldFull, NoSuchMonster, AlreadyActed,
+  case GameOver, AlreadyDrawn, NoSuchCard, AlreadySummoned, FieldFull, NoSuchMonster, AlreadyActed,
     WrongPosition, FirstTurn, InvalidTarget
 
 /** Neuer Spielstand plus alles, was dabei passiert ist. */
@@ -78,6 +79,7 @@ object Rules:
     if game.result.isDefined then Left(Illegal.GameOver)
     else
       val step = action match
+        case Action.Draw                   => draw(game)
         case Action.Summon(hand, position) => summon(game, hand, position)
         case Action.Turn(slot)             => turn(game, slot)
         case Action.Attack(slot, target)   => attack(game, slot, target)
@@ -85,6 +87,9 @@ object Rules:
       step.map(s => if s.game.result.isDefined then s else s.checkLifePoints)
 
   def isLegal(game: Game, action: Action): Boolean = play(game, action).isRight
+
+  private def draw(game: Game): Either[Illegal, Step] =
+    Either.cond(!game.drawn, Step(game.copy(drawn = true)).draw(game.active), Illegal.AlreadyDrawn)
 
   private def summon(game: Game, hand: Int, position: Position): Either[Illegal, Step] =
     for
@@ -140,23 +145,29 @@ object Rules:
             case Position.Defence             => start.damage(me, -diff)
         case _ => start.damage(foe, power)
 
-  private def endTurn(game: Game): Step =
+  /** Wer nicht selbst gezogen hat, zieht hier. Sonst würde das Deck nie leer. */
+  private def endTurn(current: Game): Step =
+    val start = if current.drawn then Step(current) else Step(current).draw(current.active)
+    val game = start.game
     if game.deck.isEmpty then
       val Vector(a, b) = game.sides.map(_.lp): @unchecked
-      Step(game).finish(if a == b then Result.Draw else Result.Won(if a > b then 0 else 1))
+      start.finish(if a == b then Result.Draw else Result.Won(if a > b then 0 else 1))
     else
       val next = 1 - game.active
       val ready = game.sides(next).copy(field =
         game.sides(next).field.map(_.map(_.copy(rested = false, attacked = false)))
       )
-      Step(
-        game.copy(
-          sides = game.sides.updated(next, ready),
-          active = next,
-          turn = game.turn + 1,
-          summoned = false
+      start
+        .set(
+          _.copy(
+            sides = game.sides.updated(next, ready),
+            active = next,
+            turn = game.turn + 1,
+            summoned = false,
+            drawn = false
+          )
         )
-      ).log(Event.TurnStarted(next)).draw(next)
+        .log(Event.TurnStarted(next))
 
   private def own(game: Game, slot: Int): Either[Illegal, Monster] =
     game.me.field.lift(slot).flatten.toRight(Illegal.NoSuchMonster)

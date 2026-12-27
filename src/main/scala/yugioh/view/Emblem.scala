@@ -1,8 +1,8 @@
-package kartenduell.view
+package yugioh.view
 
-import kartenduell.model.Creature
+import yugioh.model.Creature
 
-/** Eigene Zeichnungen als SVG. `cut` ist die Hintergrundfarbe der Karte. */
+/** Eigene Zeichnungen als SVG. `cut` sind Aussparungen. */
 object Emblem:
   def svg(creature: Creature): String =
     val shape = creature match

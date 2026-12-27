@@ -1,4 +1,4 @@
-package kartenduell.controller
+package yugioh.controller
 
 /** Observer-Muster: Der Controller meldet Änderungen, ohne seine Views zu kennen. */
 trait Observer[A]:

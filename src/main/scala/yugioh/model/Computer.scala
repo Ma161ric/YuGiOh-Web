@@ -1,10 +1,10 @@
-package kartenduell.model
+package yugioh.model
 
 /** Computergegner. Er nutzt nur, was ein Mensch auch sieht: eigene Hand und beide Felder. */
 object Computer:
 
   def next(game: Game): Action =
-    val options = summon(game) ++ turn(game) ++ attack(game)
+    val options = Vector(Action.Draw) ++ summon(game) ++ turn(game) ++ attack(game)
     options.find(Rules.isLegal(game, _)).getOrElse(Action.EndTurn)
 
   private def threat(game: Game): Int =
